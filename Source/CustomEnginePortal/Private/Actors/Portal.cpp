@@ -14,6 +14,9 @@
 #include "GameFramework/ProjectileMovementComponent.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "NiagaraComponent.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "SceneView.h"
 
 // Sets default values
 APortal::APortal()
@@ -86,20 +89,21 @@ void APortal::BeginPlay()
 	}
 
 	CreateMaterialInstanceDynamics();
-	CreateRuntimeRenderTarget();
 
 	if (IsValid(SceneCapture))
 	{
 		SceneCapture->PrimitiveRenderMode = ESceneCapturePrimitiveRenderMode::PRM_RenderScenePrimitives;
-		SceneCapture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+		// Keep scene color linear for main-view tonemapping.
+		SceneCapture->CaptureSource = ESceneCaptureSource::SCS_SceneColorHDRNoAlpha;
+		SceneCapture->bRenderInMainRenderer = false;
+		SceneCapture->ShowFlags.SetEyeAdaptation(false);
 		SceneCapture->bCaptureEveryFrame = false;
 		SceneCapture->bCaptureOnMovement = false;
 		SceneCapture->bEnableClipPlane = true;
 		SceneCapture->bOverride_CustomNearClippingPlane = true;
 		SceneCapture->bUseCustomProjectionMatrix = true;
 		SceneCapture->bAlwaysPersistRenderingState = true;
-		SceneCapture->bAlwaysPersistRenderingState = true;
-		SceneCapture->LODDistanceFactor = 3;
+		SceneCapture->LODDistanceFactor = 1.f;
 		SceneCapture->MaxViewDistanceOverride = 0.f;
 
 		FPostProcessSettings& Settings = SceneCapture->PostProcessSettings;
@@ -111,6 +115,10 @@ void APortal::BeginPlay()
 
 		Settings.bOverride_ReflectionMethod = true;
 		Settings.ReflectionMethod = EReflectionMethod::Lumen;
+
+		// Match the main view's default Lumen surface cache scale.
+		Settings.bOverride_LumenSurfaceCacheResolution = true;
+		Settings.LumenSurfaceCacheResolution = 1.f;
 	}
 }
 
@@ -413,17 +421,24 @@ bool APortal::IsActorInsidePortal(const AActor* const Actor) const
 	return bInsideWidth && bInsideHeight;
 }
 
-void APortal::CreateRuntimeRenderTarget()
+void APortal::UpdateRenderTargetSize(FIntPoint ViewSize)
 {
-	uint32 NumRenderTargets = (MaxRecursion + 1) * 2;
-	RenderTargets.SetNum(NumRenderTargets);
-
-	for (uint32 i = 0; i < NumRenderTargets; ++i) {
-		RenderTargets[i] = NewObject<UTextureRenderTarget2D>(this);
-		RenderTargets[i]->RenderTargetFormat = RTF_RGBA8_SRGB;
-		RenderTargets[i]->InitAutoFormat(2048, 1024);
-		RenderTargets[i]->ClearColor = FLinearColor::White;
-		RenderTargets[i]->UpdateResourceImmediate(true);
+	RenderTargets.SetNum((MaxRecursion + 1) * 2);
+	for (TObjectPtr<UTextureRenderTarget2D>& Target : RenderTargets)
+	{
+		if (Target)
+		{
+			Target->ResizeTarget(ViewSize.X, ViewSize.Y);
+		}
+		else
+		{
+			Target = NewObject<UTextureRenderTarget2D>(this);
+			Target->RenderTargetFormat = RTF_RGBA16f;
+			Target->bForceLinearGamma = true;
+			Target->ClearColor = FLinearColor::White;
+			Target->InitAutoFormat(ViewSize.X, ViewSize.Y);
+			Target->UpdateResourceImmediate(true);
+		}
 	}
 }
 
@@ -463,6 +478,21 @@ void APortal::UpdateSceneCapture()
 	const auto CameraManager = PlayerController ? PlayerController->PlayerCameraManager : nullptr;
 	if (!CameraManager) return;
 
+	const ULocalPlayer* LocalPlayer = PlayerController->GetLocalPlayer();
+	const UGameViewportClient* ViewportClient = World->GetGameViewport();
+	FSceneViewProjectionData ProjectionData;
+	if (!LocalPlayer || !ViewportClient || !ViewportClient->Viewport ||
+		!LocalPlayer->GetProjectionData(ViewportClient->Viewport, ProjectionData))
+	{
+		return;
+	}
+
+	const FIntPoint ViewSize = ProjectionData.GetConstrainedViewRect().Size();
+	if (ViewSize.X <= 0 || ViewSize.Y <= 0) return;
+
+	UpdateRenderTargetSize(ViewSize);
+	SceneCapture->CustomProjectionMatrix = ProjectionData.ProjectionMatrix;
+
 	const auto CamLocation = CameraManager->GetCameraLocation();
 	const auto CamRotation = CameraManager->GetCameraRotation();
 
@@ -474,11 +504,6 @@ void APortal::UpdateSceneCapture()
 
 	SceneCapture->ClipPlaneBase = LinkedPortal->GetActorLocation();
 	SceneCapture->ClipPlaneNormal = LinkedPortal->GetActorForwardVector();
-
-	if (const auto PortalPlayer = Cast<APortalPlayer>(GetOwner()))
-	{
-		SceneCapture->CustomProjectionMatrix = PortalPlayer->GetCustomProjectionMatrix();
-	}
 
 	const auto NewCameraLocation = TransformLocationToLinkedPortal(CamLocation);
 	const auto NewCameraRotation = TransformRotationToLinkedPortal(CamRotation);

@@ -342,6 +342,19 @@ void UPortalPathComponent::ArrangeSegments(
 		return;
 	}
 
+	if (Level > 0) {
+		const auto PrevSgementIndex = Level - 1;
+		const auto& PrevSegment =  Segments[PrevSgementIndex];
+
+		const auto IsCloseStartPoint = FVector::Dist(PrevSegment.Start, InStartPoint) < 0.5f;
+		const auto IsCloseEndPoint = FVector::Dist(PrevSegment.End, HitResult.ImpactPoint) < 0.5f;
+
+		if (IsCloseStartPoint && IsCloseEndPoint)
+		{
+			return;
+		}
+	}
+
 	HitActor = HitResult.GetActor();
 
 	Segments.Add({ InStartPoint, HitResult.ImpactPoint, ForwardVector, UpVector, HitResult.ImpactNormal });

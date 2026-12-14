@@ -97,7 +97,7 @@ public:
 	bool IsActorInsidePortal(const AActor* const Actor) const;
 
 private:
-	void CreateRuntimeRenderTarget();
+	void UpdateRenderTargetSize(FIntPoint ViewSize);
 	void CreateMaterialInstanceDynamics();
 
 	void UpdateLinkedPortalMaterialParameters();

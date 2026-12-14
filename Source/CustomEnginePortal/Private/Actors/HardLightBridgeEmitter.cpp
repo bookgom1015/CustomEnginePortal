@@ -59,7 +59,10 @@ void AHardLightBridgeEmitter::Tick(float DeltaTime)
 				const auto CurrentRotation = Box->GetComponentRotation();
 
 				const auto NewCenter = Segment.Start + (Segment.End - Segment.Start) * 0.5f;
-				const auto NewRotation = FRotationMatrix::MakeFromX(Segment.End - Segment.Start).Rotator();
+				const auto NewRotation = FRotationMatrix::MakeFromXZ(
+					Segment.End - Segment.Start,
+					Segment.Up
+				).Rotator();
 
 				const auto Distance = FVector::Distance(CurrentLocation, NewCenter);
 				const auto RotationDifference = FQuat::ErrorAutoNormalize(CurrentRotation.Quaternion(), NewRotation.Quaternion());
