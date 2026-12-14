@@ -57,7 +57,7 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 ### 포탈 연동 경로
 
-레이저, Hard Light Bridge, Excursion Funnel은 `UPortalPathComponent`를 공유합니다. 라인 트레이스가 포탈에 닿으면 교차점과 진행 방향을 출구 기준으로 변환한 뒤, 출구에서 다음 경로 구간을 계산합니다.
+레이저, 하드라이트 브릿지, 이동 터널은 `UPortalPathComponent`를 공유합니다. 라인 트레이스가 포탈에 닿으면 교차점과 진행 방향을 출구 기준으로 변환한 뒤, 출구에서 다음 경로 구간을 계산합니다.
 
 > #### 레이저 (Laser)
 >
