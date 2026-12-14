@@ -1,7 +1,6 @@
 # CustomEnginePortal
 
-> 대표 이미지 삽입 위치
-<!-- ![CustomEnginePortal 플레이 화면](docs/media/images/title.png) -->
+![CustomEnginePortal 플레이 화면](docs/media/images/title.png)
 
 CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프로젝트입니다. 두 포탈을 연결해 이동하고, 포탈 너머로 물체를 조작하거나 레이저, 다리, 수송장의 경로를 바꿀 수 있습니다.
 
@@ -13,8 +12,7 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 **구현** — 카메라 방향으로 라인 트레이스를 수행하고, 포탈을 설치할 수 있는 표면인지와 포탈이 들어갈 공간이 있는지 검사합니다. `UPortalManager`가 플레이어별로 두 포탈을 관리하고, 한쪽을 다시 설치하면 짝을 갱신합니다.
 
-> 포탈 생성 GIF 삽입 위치
-<!-- ![두 포탈을 설치하고 통과하는 모습](docs/media/gifs/portal_placement.gif) -->
+![두 포탈을 설치하고 통과하는 모습](docs/media/gifs/portal_placement.gif)
 
 ### 포탈 재귀 렌더링
 
@@ -22,8 +20,7 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 **구현** — 플레이어 카메라의 위치와 회전을 연결 포탈 기준으로 반복 변환합니다. `SceneCaptureComponent2D`가 가장 깊은 시점부터 렌더 타깃에 캡처하고, 각 결과를 다음 단계의 포탈 표면에 반영합니다. 출구 포탈에 클리핑 평면을 두어 출구 뒤쪽의 지오메트리가 화면을 가리지 않게 합니다.
 
-> 포탈 재귀 렌더링 이미지 삽입 위치
-<!-- ![서로 마주 보는 포탈 내부에 장면이 반복되는 모습](docs/media/images/portal_recursion.png) -->
+![서로 마주 보는 포탈 내부에 장면이 반복되는 모습](docs/media/images/portal_recursion.png)
 
 ### 오브젝트 잡기와 포탈 통과
 
@@ -31,8 +28,7 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 **구현** — 잡기 트레이스가 포탈에 닿으면 출구 쪽 좌표로 변환해 탐색을 이어갑니다. `UPortalPhysicsHandleComponent`는 물체를 잡아 두는 목표 위치와 회전을 연결 포탈 기준으로 변환합니다. 물체가 포탈 면을 지나는 동안에는 반대편에 복제 메시를 배치해 양쪽에서 걸쳐 보이도록 합니다.
 
-> 오브젝트 잡기 및 포탈 통과 GIF 삽입 위치
-<!-- ![포탈 너머의 큐브를 잡아 통과시키는 모습](docs/media/gifs/grab_through_portal.gif) -->
+![포탈 너머의 큐브를 잡아 통과시키는 모습](docs/media/gifs/grab_through_portal.gif)
 
 ### 포탈 연동 경로
 
@@ -44,8 +40,7 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 **구현** — 계산된 경로를 구간별로 표시합니다. 반사 큐브에 닿으면 큐브의 방출 위치와 방향에서 다음 구간을 시작하고, 경로가 레이저 수신기에 닿으면 수신기를 활성화합니다.
 
-> 레이저 GIF 삽입 위치
-<!-- ![포탈과 반사 큐브를 지나 수신기에 닿는 레이저](docs/media/gifs/laser.gif) -->
+![포탈과 반사 큐브를 지나 수신기에 닿는 레이저](docs/media/gifs/laser.gif)
 
 #### Hard Light Bridge
 
@@ -53,8 +48,7 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 **구현** — 경로의 각 구간에 충돌 박스를 배치하고 길이와 방향을 구간에 맞춥니다. 포탈 배치가 바뀌면 충돌 박스도 새 경로에 맞춰 갱신됩니다.
 
-> Hard Light Bridge GIF 삽입 위치
-<!-- ![포탈에서 방향이 바뀐 빛의 다리를 건너는 모습](docs/media/gifs/hard_light_bridge.gif) -->
+![포탈에서 방향이 바뀐 빛의 다리를 건너는 모습](docs/media/gifs/hard_light_bridge.gif)
 
 #### Excursion Funnel
 
@@ -62,5 +56,4 @@ CustomEnginePortal은 Unreal Engine과 C++로 만든 1인칭 포탈 퍼즐 프�
 
 **구현** — `AGravityTunnel`이 경로 구간 주변의 캐릭터와 물리 오브젝트를 감지합니다. 캐릭터의 이동 속도를 조절하고 물리 오브젝트에는 힘을 가해, 둘 다 구간의 중심으로 모으면서 진행 방향으로 이동시킵니다.
 
-> Excursion Funnel GIF 삽입 위치
-<!-- ![수송장이 포탈 너머로 캐릭터와 큐브를 옮기는 모습](docs/media/gifs/excursion_funnel.gif) -->
+![수송장이 포탈 너머로 캐릭터와 큐브를 옮기는 모습](docs/media/gifs/excursion_funnel.gif)
